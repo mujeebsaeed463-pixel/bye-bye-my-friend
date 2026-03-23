@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AbdulRehman</title>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    background: black;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    overflow: hidden;
+}
+
+.startScreen {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.container {
+    display: none;
+    margin-top: 70px;
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+}
+
+h1 {
+    color: red;
+}
+
+#typing {
+    font-size: 18px;
+    line-height: 1.7;
+    margin-top: 20px;
+}
+
+button {
+    padding: 12px 25px;
+    border: none;
+    background: red;
+    color: white;
+    border-radius: 10px;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+#end {
+    display: none;
+    margin-top: 20px;
+    color: yellow;
+    font-size: 20px;
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="startScreen" onclick="startAll()">
+👉 Tap to Start...
+</div>
+
+<canvas id="rain"></canvas>
+
+<div class="container" id="main">
+
+<h1>💔 AbdulRehman</h1>
+
+<p id="typing"></p>
+
+<button onclick="showEnd()">Aakhri Baat</button>
+
+<div id="end">
+😔 Bas ab kuch nahi... <br><br>
+💔 Goodbye... for forever.
+</div>
+
+</div>
+
+<script>
+
+/* ================= START ================= */
+function startAll(){
+    document.querySelector(".startScreen").style.display = "none";
+    document.getElementById("main").style.display = "block";
+
+    startMusic();
+    typing();
+    rain();
+}
+
+/* ================= TYPING ================= */
+const text = `AbdulRehman...
+
+Tu wo insaan tha jisko maine sab se zyada apna samjha...
+
+Lekin aaj samajh aaya...
+Har apna insaan apna nahi hota 💔
+
+Dukh is baat ka nahi ke tu badal gaya...
+Dukh is baat ka hai ke main ne tujhe dil se apnaya tha...`;
+
+let i = 0;
+
+function typing(){
+    if(i < text.length){
+        document.getElementById("typing").innerHTML += text.charAt(i);
+        i++;
+        setTimeout(typing, 35);
+    }
+}
+
+/* ================= END ================= */
+function showEnd(){
+    document.getElementById("end").style.display = "block";
+}
+
+/* ================= RAIN ================= */
+function rain(){
+const canvas = document.getElementById("rain");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let drops = [];
+
+for(let i=0;i<180;i++){
+    drops.push({
+        x: Math.random()*canvas.width,
+        y: Math.random()*canvas.height,
+        l: Math.random()*20,
+        s: Math.random()*5+4
+    });
+}
+
+function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle="rgba(174,194,224,0.4)";
+    ctx.beginPath();
+
+    for(let d of drops){
+        ctx.moveTo(d.x,d.y);
+        ctx.lineTo(d.x,d.y+d.l);
+    }
+
+    ctx.stroke();
+    move();
+}
+
+function move(){
+    for(let d of drops){
+        d.y += d.s;
+        if(d.y > canvas.height){
+            d.y = 0;
+            d.x = Math.random()*canvas.width;
+        }
+    }
+}
+
+setInterval(draw,30);
+}
+
+/* ================= HEARTBEAT SOUND ❤️ ================= */
+let audioCtx;
+let osc;
+let gain;
+
+function startMusic(){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    gain = audioCtx.createGain();
+    gain.connect(audioCtx.destination);
+    gain.gain.value = 0.0001;
+
+    osc = audioCtx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = 45;
+
+    osc.connect(gain);
+    osc.start();
+
+    heartbeat();
+}
+
+function heartbeat(){
+    let now = audioCtx.currentTime;
+
+    // Lub
+    gain.gain.setValueAtTime(0.7, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+
+    // Dub
+    setTimeout(()=>{
+        let t = audioCtx.currentTime;
+        gain.gain.setValueAtTime(0.6, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+    }, 180);
+
+    setTimeout(heartbeat, 1000);
+}
+
+</script>
+
+</body>
+</html>
